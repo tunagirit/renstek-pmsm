@@ -1,7 +1,7 @@
 /* renstek-pmsm service worker — v1.0.0
    Sayfa ve dosyalar her açılışta önce ağdan alınır (güncellemeler hemen gelir); bağlantı yoksa önbellekteki sürüm açılır.
    /api/ istekleri (Renstek Server eşitlemesi) asla önbelleğe alınmaz. */
-const CACHE = 'renstek-pmsm-1.0.2';
+const CACHE = 'renstek-pmsm-1.0.3';
 const CORE = ['./', 'pwa.js?v=4', 'manifest.webmanifest', 'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png'];
 
 self.addEventListener('install', e => {

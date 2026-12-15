@@ -1,6 +1,6 @@
 [package]
 name = "renstek-pmsm"
-version = "1.0.2"
+version = "1.0.3"
 description = "Renstek PMSM"
 edition = "2021"
 publish = false
