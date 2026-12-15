@@ -1,0 +1,7 @@
+{
+  "name": "renstek-pmsm-native",
+  "private": true,
+  "description": "Renstek PMSM — Windows ve Android uygulaması (Tauri)",
+  "scripts": { "tauri": "tauri" },
+  "devDependencies": { "@tauri-apps/cli": "^2" }
+}

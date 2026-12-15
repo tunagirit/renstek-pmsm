@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PMSM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="pwa.js?v=2"></script>
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<title>Renstek PMSM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Space+Grotesk:wght@500..700&display=swap" rel="stylesheet">
+<style>
+html:not([data-pwa=can]):not([data-pwa=ios]) .pwa-btn{display:none!important}
+html:not([data-pwa=shell]) .shell-btn{display:none!important}
+/* ============ Renstek design tokens — corporate (PMS / POS ile ortak) ============ */
+:root{
+  --brand:#F26B1F; --primary:#e05a0c; --on-primary:#fff; --primary-container:#fff0e6; --on-primary-container:#8a3305;
+  --success:#15803d; --success-container:#e8f6ed; --on-success-container:#14532d;
+  --amber:#a16207; --amber-container:#fdf7e1; --on-amber-container:#713f12;
+  --error:#c62828; --error-container:#fdecec; --on-error-container:#8e1b1b;
+  --surface:#f7f8fa; --s-low:#ffffff; --s:#f3f5f8; --s-high:#eef1f5; --s-highest:#e6eaf0;
+  --on-surface:#111827; --on-surface-v:#5b6472; --outline:#c5ccd6; --outline-v:#e3e7ed;
+  --inverse:#111827; --on-inverse:#f3f5f8; --scrim:rgba(17,24,39,.42);
+  --shadow:0 1px 2px rgba(17,24,39,.06),0 4px 16px rgba(17,24,39,.06);
+  --border:1px solid var(--outline-v); --r:10px; --ease:cubic-bezier(.2,0,0,1);
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --brand:#F26B1F; --primary:#ff8a3d; --on-primary:#241002; --primary-container:#3a1f0e; --on-primary-container:#ffd3b5;
+  --success:#4ade80; --success-container:#12291c; --on-success-container:#bbf0cd;
+  --amber:#e0b84a; --amber-container:#29230f; --on-amber-container:#f3dc95;
+  --error:#f37a7a; --error-container:#311616; --on-error-container:#fbcaca;
+  --surface:#0d1117; --s-low:#141a22; --s:#171e27; --s-high:#1c2430; --s-highest:#242d3a;
+  --on-surface:#e6e9ef; --on-surface-v:#97a0ae; --outline:#3a4452; --outline-v:#242c38;
+  --inverse:#e6e9ef; --on-inverse:#111827; --scrim:rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--s-high)}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--on-surface);font-size:15px;line-height:1.45;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button,input,select,textarea{font:inherit;color:inherit}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;display:inline-block;vertical-align:middle}
+.ic.s{width:17px;height:17px}.ic.xs{width:14px;height:14px}
+.muted{color:var(--on-surface-v)}
+.num{font-variant-numeric:tabular-nums}
+.spacer{flex:1}
+
+/* phone frame: tam ekran telefonda, ortalanmış çerçeve masaüstünde */
+.phone{position:relative;max-width:480px;height:100%;margin:0 auto;background:var(--surface);display:flex;flex-direction:column;overflow:hidden}
+@media (min-width:560px){.phone{height:min(900px,calc(100% - 40px));margin-top:20px;border-radius:22px;border:1px solid var(--outline);box-shadow:0 20px 60px rgba(17,24,39,.15)}}
+.top{padding:calc(var(--sat) + 12px) 16px 12px;background:var(--s-low);border-bottom:var(--border);display:flex;align-items:center;gap:10px;min-height:60px}
+.top h1{margin:0;font-size:17px;font-weight:650;letter-spacing:-.01em;line-height:1.2}
+.top .sub{font-size:12.5px;color:var(--on-surface-v)}
+.top .tt{flex:1;min-width:0}
+.body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 20px}
+.tabs{display:flex;background:var(--s-low);border-top:var(--border);padding:6px 6px calc(var(--sab) + 6px)}
+.tab{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:8px;font-size:11px;font-weight:500;color:var(--on-surface-v);cursor:pointer;position:relative}
+.tab.on{color:var(--primary);font-weight:600}
+.tab .bd{position:absolute;top:2px;left:calc(50% + 8px);min-width:17px;height:17px;border-radius:9px;background:var(--error);color:#fff;font-size:10.5px;font-weight:600;display:grid;place-items:center;padding:0 4px}
+
+.btn{border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 16px;border-radius:var(--r);font-weight:600;font-size:15px;white-space:nowrap;transition:filter .1s,background .1s}
+.btn:active{filter:brightness(.94)}
+.btn-filled{background:var(--primary);color:var(--on-primary)}
+.btn-tonal{background:var(--s-low);color:var(--on-surface);box-shadow:inset 0 0 0 1px var(--outline)}
+.btn-ok{background:var(--success);color:#fff}
+:root[data-theme="dark"] .btn-ok{color:#06210f}
+.btn-err{background:var(--s-low);color:var(--error);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--error) 40%,var(--outline))}
+.btn-amb{background:var(--amber-container);color:var(--on-amber-container)}
+.btn-sm{height:34px;padding:0 12px;font-size:13.5px;border-radius:8px}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.ibtn{width:40px;height:40px;border-radius:var(--r);border:0;background:transparent;color:var(--on-surface);cursor:pointer;display:inline-grid;place-items:center;flex:none}
+.ibtn:active{background:var(--s-high)}
+.tag{display:inline-flex;align-items:center;gap:4px;height:21px;padding:0 7px;border-radius:5px;font-size:12px;font-weight:550;white-space:nowrap}
+.t-pri{background:var(--primary-container);color:var(--on-primary-container)}
+.t-ok{background:var(--success-container);color:var(--on-success-container)}
+.t-amb{background:var(--amber-container);color:var(--on-amber-container)}
+.t-mute{background:var(--s-high);color:var(--on-surface-v)}
+.seg{display:flex;border-radius:var(--r);background:var(--s-highest);padding:3px;gap:2px;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1;border:0;background:transparent;padding:0 10px;height:34px;border-radius:7px;cursor:pointer;font-weight:500;font-size:13.5px;color:var(--on-surface-v);white-space:nowrap}
+.seg button.on{background:var(--s-low);color:var(--on-surface);box-shadow:0 1px 2px rgba(17,24,39,.12);font-weight:600}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--outline);background:var(--s-low);font-size:13.5px;font-weight:500;color:var(--on-surface-v);white-space:nowrap;display:inline-flex;align-items:center;gap:6px;cursor:pointer;flex:none}
+.chip.on{background:var(--inverse);color:var(--on-inverse);border-color:var(--inverse)}
+.chip i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.search{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:var(--r);background:var(--s-low);border:1px solid var(--outline);color:var(--on-surface-v)}
+.search:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)}
+.search input{border:0;outline:0;background:transparent;flex:1;min-width:0;font-size:16px;color:var(--on-surface)}
+.sect{font-size:12px;font-weight:600;color:var(--on-surface-v);text-transform:uppercase;letter-spacing:.05em;margin:18px 2px 8px;display:flex;align-items:center;gap:8px}
+.sect:first-child{margin-top:4px}
+.empty{padding:26px 16px;border-radius:var(--r);border:1px dashed var(--outline);text-align:center;color:var(--on-surface-v);font-size:14px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.stat div{background:var(--s-low);border:var(--border);border-radius:var(--r);padding:10px 12px}
+.stat b{display:block;font-size:19px;font-weight:650;letter-spacing:-.02em}
+.stat span{font-size:12px;color:var(--on-surface-v)}
+
+/* tables */
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tc{position:relative;border:var(--border);border-radius:var(--r);background:var(--s);padding:10px 10px 9px 13px;min-height:86px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:1px}
+.tc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:var(--r) 0 0 var(--r);background:var(--tc,transparent)}
+.tc b{font-size:17px;font-weight:650}
+.tc span{font-size:12px;color:var(--on-surface-v)}
+.tc .amt{margin-top:auto;font-weight:600;font-size:13.5px;color:var(--on-surface)}
+.tc .me{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--primary)}
+.tc.open{background:var(--s-low);--tc:var(--primary)}
+.tc.bill{background:var(--amber-container);--tc:var(--amber)}
+.tc.other{background:var(--s-low);--tc:var(--on-surface-v)}
+
+/* order */
+.lines{background:var(--s-low);border:var(--border);border-radius:var(--r);overflow:hidden}
+.ln{display:flex;align-items:center;gap:10px;padding:11px 12px}
+.ln + .ln{border-top:var(--border)}
+.ln .q{min-width:28px;height:28px;border-radius:7px;background:var(--s-high);display:grid;place-items:center;font-weight:650;font-size:14px}
+.ln.new .q{background:var(--primary);color:var(--on-primary)}
+.ln .t{flex:1;min-width:0}
+.ln .t b{display:block;font-weight:550;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln .t span{display:block;font-size:12px;color:var(--on-surface-v)}
+.ln .t span i{color:var(--amber);font-style:normal}
+.ln .a{font-weight:600;font-size:14px}
+.who{display:inline-block;padding:0 6px;border-radius:4px;background:var(--primary-container);color:var(--on-primary-container);font-size:11px;font-weight:650;margin-right:4px;font-style:normal}
+.pchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;align-items:center}
+.pchips .chip.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.pchips .chip small{font-size:11.5px;opacity:.8}
+.pchips .chip.add{border-style:dashed}
+.prow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r);border:var(--border);background:var(--s-low);margin-top:6px}
+.prow b{flex:1;font-weight:550}
+.sumrow{display:flex;justify-content:space-between;align-items:baseline;padding:12px 4px 0}
+.sumrow b{font-size:22px;font-weight:650;letter-spacing:-.02em}
+.bar{padding:10px 14px calc(var(--sab) + 10px);background:var(--s-low);border-top:var(--border);display:flex;gap:8px}
+.bar .btn{flex:1}
+
+/* product picker */
+.plist{display:flex;flex-direction:column;background:var(--s-low);border:var(--border);border-radius:var(--r);overflow:hidden}
+.pi{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;position:relative;min-height:58px}
+.pi + .pi{border-top:var(--border)}
+.pi::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 2px 2px 0;background:var(--pc)}
+.pi .t{flex:1;min-width:0;cursor:pointer}
+.pi .t b{display:block;font-weight:550;font-size:14.5px}
+.pi .t span{font-size:13px;color:var(--on-surface-v)}
+.pi.off{opacity:.45}
+.step{display:flex;align-items:center;gap:2px}
+.step button{width:38px;height:38px;border-radius:9px;border:1px solid var(--outline);background:var(--s-low);font-size:19px;cursor:pointer;display:grid;place-items:center;color:var(--on-surface)}
+.step button.add{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.step span{min-width:30px;text-align:center;font-weight:650;font-size:16px}
+
+/* ortadaki seçim penceresi (arka plan bulanık) */
+.popw{position:absolute;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:18px;background:color-mix(in srgb,var(--surface) 35%,transparent);backdrop-filter:blur(10px) saturate(1.1);-webkit-backdrop-filter:blur(10px) saturate(1.1)}
+.popw.open{display:flex;animation:fade .15s}
+.pop{width:min(420px,100%);max-height:calc(100% - 8px);overflow:auto;background:var(--s-low);border:var(--border);border-radius:18px;padding:18px;box-shadow:0 24px 64px rgba(17,24,39,.28);animation:popin .2s var(--ease)}
+@keyframes popin{from{transform:scale(.94);opacity:0}}
+.pop .ph{display:flex;align-items:flex-start;gap:10px}
+.pop h2{margin:0;font-size:19px;font-weight:650;letter-spacing:-.015em}
+.pop .sub{font-size:13px;color:var(--on-surface-v);margin-top:2px}
+.optg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.optb{display:flex;align-items:center;gap:9px;min-height:50px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--outline-v);background:var(--surface);color:var(--on-surface);font:inherit;font-size:15px;font-weight:550;text-align:left;cursor:pointer}
+.optb:active{transform:scale(.98)}
+.optb.on{border-color:var(--primary);background:var(--primary-container);color:var(--on-primary-container)}
+.optb .box{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--outline);display:grid;place-items:center;flex:none}
+.optb.on .box{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.optb.ing .box{background:var(--success-container);border-color:transparent;color:var(--success)}
+.optb.ing.rm{border-style:dashed;border-color:var(--error);background:var(--error-container);color:var(--on-error-container)}
+.optb.ing.rm .box{background:var(--error);color:#fff}
+.pbtn{width:100%;margin-top:14px;min-height:48px}
+.pseg{display:flex;background:var(--s-high);border-radius:10px;padding:3px;gap:3px;margin-top:14px}
+.pseg button{flex:1;border:0;background:transparent;color:inherit;font:inherit;font-size:13.5px;font-weight:550;padding:8px;border-radius:8px;cursor:pointer}
+.pseg button.on{background:var(--s-low);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.psum{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--s-high);font-size:13.5px}
+.pacts{display:flex;gap:8px;margin-top:14px}.pacts .btn{flex:1;min-height:46px}
+.mods{color:var(--primary)!important;font-weight:550}
+.ln .t .mods{display:inline;font-style:normal}
+.billbox .md{padding-left:14px;font-size:11.5px;color:var(--on-surface-v)}
+/* sheet */
+.scrim{position:absolute;inset:0;background:var(--scrim);display:none;z-index:50;align-items:flex-end}
+.scrim.open{display:flex;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-height:88%;overflow:auto;background:var(--s-low);border-radius:16px 16px 0 0;padding:8px 16px calc(var(--sab) + 16px);animation:up .22s var(--ease)}
+@keyframes up{from{transform:translateY(30px);opacity:.5}}
+.sheet .grab{width:38px;height:4px;border-radius:2px;background:var(--outline);margin:0 auto 12px}
+.sheet h2{margin:0 0 4px;font-size:18px;font-weight:650}
+.sheet .acts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.pwabar{display:flex;align-items:center;gap:10px;padding:10px 6px 10px 12px;margin-bottom:12px;border-radius:var(--r);background:var(--primary-container);color:var(--on-surface)}
+.pwabar>.ic{color:var(--primary)}.pwabar .t{flex:1;min-width:0;line-height:1.25}.pwabar .t b{display:block;font-size:14px;font-weight:600}.pwabar .t span{font-size:12px;color:var(--on-surface-v)}
+.opt{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--r);border:var(--border);background:var(--s-low);cursor:pointer;text-align:left;width:100%;font-size:15px}
+.opt:active{background:var(--s)}
+.opt .ic{color:var(--on-surface-v)}
+.opt.on{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-container)}
+.opt .nb{width:46px;height:34px;border-radius:7px;background:var(--s-high);display:grid;place-items:center;font-weight:650;font-size:14px;flex:none}
+.opt .t{flex:1;min-width:0}.opt .t b{display:block;font-weight:550}.opt .t span{font-size:12.5px;color:var(--on-surface-v)}
+textarea.note{width:100%;min-height:80px;border:1px solid var(--outline);border-radius:var(--r);padding:10px 12px;background:var(--s-low);font-size:16px;resize:none;outline:none}
+textarea.note:focus{border-color:var(--primary)}
+.xin{width:100%;height:48px;border:1px solid var(--outline);border-radius:var(--r);padding:0 12px;background:var(--s-low);font-size:17px;font-weight:600;outline:none}.xin:focus{border-color:var(--primary)}
+.opt .sw{margin-left:auto;width:40px;height:24px;border-radius:999px;background:var(--outline-v);position:relative;flex:none;transition:background .15s}.opt .sw::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.opt .sw.on{background:var(--primary)}.opt .sw.on::after{transform:translateX(16px)}
+.qnotes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.nums button{height:48px;border-radius:var(--r);border:1px solid var(--outline);background:var(--s-low);font-size:17px;font-weight:600;cursor:pointer}
+.nums button.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.billbox{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;background:var(--surface);border:var(--border);border-radius:var(--r);padding:14px 16px;line-height:1.6;margin-top:10px}
+.billbox .r2{display:flex;justify-content:space-between;gap:12px}
+.billbox hr{border:0;border-top:1px dashed var(--outline);margin:8px 0}
+
+/* login */
+.login{flex:1;display:flex;flex-direction:column;padding:calc(var(--sat) + 40px) 20px calc(var(--sab) + 20px);overflow:auto}
+.login .logo{width:48px;height:48px;border-radius:11px;display:block;margin-bottom:16px}
+.login h1{margin:0;font-size:24px;font-weight:650;letter-spacing:-.02em}
+.login p{margin:4px 0 22px;color:var(--on-surface-v)}
+.pin{display:flex;gap:10px;justify-content:center;margin:18px 0 4px}
+.pin i{width:14px;height:14px;border-radius:50%;border:2px solid var(--outline)}
+.pin i.f{background:var(--primary);border-color:var(--primary)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.pad button{height:58px;border-radius:12px;border:1px solid var(--outline-v);background:var(--s-low);font-size:22px;font-weight:550;cursor:pointer}
+.pad button:active{background:var(--s-high)}
+
+.snack{position:absolute;left:14px;right:14px;bottom:calc(var(--sab) + 84px);transform:translateY(160%);opacity:0;background:var(--inverse);color:var(--on-inverse);padding:12px 14px;border-radius:var(--r);z-index:70;transition:transform .22s var(--ease),opacity .22s;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none}
+.snack.show{transform:none;opacity:1}
+
+.wm{font-family:"Space Grotesk","Inter",system-ui,sans-serif;font-weight:600;letter-spacing:-.025em;text-transform:lowercase}
+.wm span{color:var(--brand)}
+
+/* ---------- PMSM: odalar ---------- */
+.stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stat4 button{background:var(--s-low);border:var(--border);border-radius:var(--r);padding:9px 6px;text-align:center;cursor:pointer;color:inherit}
+.stat4 button.on{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.stat4 b{display:block;font-size:19px;font-weight:650;letter-spacing:-.02em}
+.stat4 span{font-size:11.5px;color:var(--on-surface-v)}
+.chip small{font-size:11.5px;opacity:.75}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.banner{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;margin-bottom:10px;border-radius:var(--r);border:0;background:var(--primary-container);color:var(--on-primary-container);cursor:pointer}
+.banner span{flex:1;min-width:0}.banner b{display:block;font-size:14px}.banner span span{font-size:12px;opacity:.85}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.rc{--c:var(--outline);position:relative;border:var(--border);border-radius:var(--r);background:var(--s-low);padding:9px 9px 8px 13px;min-height:84px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:1px;color:inherit;overflow:hidden}
+.rc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.rc b{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.rc span{font-size:11.5px;color:var(--on-surface-v);line-height:1.3}
+.rc .s{font-weight:600;color:var(--on-surface);font-size:12px}
+.rc .mini{position:absolute;right:7px;top:8px;display:flex;gap:4px;align-items:center;color:var(--on-surface-v)}
+.rc .mini em{font-style:normal;font-size:10.5px;font-weight:600;background:var(--s-high);border-radius:4px;padding:0 4px}
+.rc .arr{color:var(--primary);display:inline-flex}
+.rc-dirty{--c:var(--amber);background:var(--amber-container)}
+.rc-prog{--c:var(--primary);background:var(--primary-container)}
+.rc-insp{--c:#2563eb}
+.rc-clean{--c:var(--success)}
+.rno.rc-clean,.rno.rc-insp{background:var(--s-low)}
+.rc-dnd{--c:var(--on-surface-v);background:var(--s-high)}
+.rc-mt{--c:var(--error);background:var(--error-container)}
+.t-dirty{background:var(--amber-container);color:var(--on-amber-container)}
+.t-prog{background:var(--primary-container);color:var(--on-primary-container)}
+.t-insp{background:#e0ebff;color:#1e3a8a}
+:root[data-theme="dark"] .t-insp{background:#172554;color:#bfdbfe}
+.t-clean{background:var(--success-container);color:var(--on-success-container)}
+.t-dnd{background:var(--s-high);color:var(--on-surface-v)}
+.t-mt,.t-err{background:var(--error-container);color:var(--on-error-container)}
+.rh{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.rno{width:52px;height:46px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:16px;position:relative;overflow:hidden;flex:none;border:var(--border)}
+.rno::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0 0;font-size:14px}
+.kv dt{color:var(--on-surface-v)}.kv dd{margin:0;font-weight:500}
+.btn.big{height:52px;font-size:16px}
+.hint{font-size:13px;color:var(--on-surface-v);padding:10px 12px;border-radius:var(--r);background:var(--s-high)}
+.warn{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:var(--r);background:var(--error-container);color:var(--on-error-container);font-size:13.5px}
+.lb{display:block;font-size:12px;font-weight:600;color:var(--on-surface-v);text-transform:uppercase;letter-spacing:.05em;margin:16px 2px 6px}
+.row{display:flex;align-items:center}
+.flist{display:flex;flex-direction:column;gap:8px}
+.fc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border-radius:var(--r);border:var(--border);background:var(--s-low);cursor:pointer;color:inherit}
+.fc.done{opacity:.65}
+.fc .fr{min-width:46px;height:40px;padding:0 6px;border-radius:8px;background:var(--s-high);display:grid;place-items:center;font-weight:650;font-size:13.5px}
+.fc .t{flex:1;min-width:0}.fc .t b{display:block;font-weight:600;font-size:14.5px}
+.fc .t span{display:block;font-size:13px;color:var(--on-surface-v);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc .t small{display:block;font-size:11.5px;color:var(--on-surface-v);margin-top:1px}
+.late{font-style:normal;font-size:11px;font-weight:650;color:var(--error);margin-left:4px}
+.sel{height:38px;border:1px solid var(--outline);border-radius:8px;background:var(--s-low);padding:0 8px;font-size:14px;max-width:52%}
+.t-err{display:inline-flex}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div id="view" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+  <div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
+  <div class="popw" id="popw"><div class="pop" id="pop" role="dialog" aria-modal="true"></div></div>
+  <div class="snack" id="snack"></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-table" viewBox="0 0 24 24"><path d="M3 7h18M5 7v13M19 7v13M3 4h18v3H3zM8 12h8"/></symbol>
+<symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21zM9 8h6M9 12h6M9 16h4"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M12 6h.01M12 12h.01M12 18h.01"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3"/></symbol>
+<symbol id="i-chef" viewBox="0 0 24 24"><path d="M6 13.9A4 4 0 0 1 7 6a5 5 0 0 1 10 0 4 4 0 0 1 1 7.9V21H6zM6 17h12"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 16V4M3 8l4-4 4 4M17 8v12M21 16l-4 4-4-4"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 18V7M3 14h18v4M21 18v-5a3 3 0 0 0-3-3h-7v4M7 12.5a1.5 1.5 0 1 0 0-.01"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></symbol>
+<symbol id="i-install" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 2h10v20H7zM11 18h2"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-cr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-build" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></symbol>
+<symbol id="i-glass" viewBox="0 0 24 24"><path d="M8 3h8l-1 8a3 3 0 0 1-6 0zM12 14v7M8 21h8"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></symbol>
+<symbol id="i-dnd" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM7 12h10"/></symbol>
+<symbol id="i-in" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+<symbol id="i-hotel" viewBox="0 0 24 24"><path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/></symbol>
+</defs></svg>
+
+<!-- renstek-sync:start -->
+<script data-app="renstek-pmsm" data-keys="renstek-pms-v1" data-ro="renstek-setup-v1">
+/* =====================================================================
+   RenstekSync — Renstek uygulamaları için sunucu eşitleme katmanı
+   - Uygulama Renstek Server'dan açıldıysa (aynı adreste /api/health
+     cevap veriyorsa) verileri sunucudan alır, değişiklikleri gönderir,
+     başka cihazlardaki değişiklikleri anında uygular.
+   - data-ro ile verilen anahtarlar (ör. işletme kurulumu) yalnızca okunur:
+     sunucudan alınır, cihazdan asla gönderilmez.
+   - GitHub Pages ya da dosyadan açıldıysa hiçbir şey yapmaz (demo modu).
+   - Bağlantı koparsa değişiklikler tarayıcıda bekler, bağlantı gelince
+     gönderilir. Aynı anda yapılan değişiklikler birleştirilir.
+   Kaynak: github.com/tunagirit/renstek-server/client/renstek-sync.js
+   ===================================================================== */
+(function () {
+  'use strict';
+  const KEYS = (document.currentScript && document.currentScript.dataset.keys || '').split(',').map(s => s.trim()).filter(Boolean);
+  const APP = (document.currentScript && document.currentScript.dataset.app) || 'app';
+  const RO = (document.currentScript && document.currentScript.dataset.ro || '').split(',').map(s => s.trim()).filter(Boolean);
+  const ALL = KEYS.concat(RO);
+  const META = k => '__rs_meta:' + k;
+  const store = window.localStorage;
+  const rawSet = Storage.prototype.setItem;
+  const rawGet = Storage.prototype.getItem;
+  const CLIENT = (() => { let id = sessionStorage.getItem('__rs_client'); if (!id) { id = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('__rs_client', id); } return id; })();
+  const S = { mode: 'demo', online: false, pending: new Set(), meta: {}, chain: {}, timers: {}, listeners: new Set() };
+  const api = { mode: () => S.mode, online: () => S.online, onStatus: fn => S.listeners.add(fn), ready: null, flush: () => Promise.all(KEYS.map(k => queue(k))) };
+  api.ro = RO.slice();
+  window.RenstekSync = api;
+
+  const offlineHost = /(^|\.)github\.io$/i.test(location.hostname) || location.protocol === 'file:';
+  if (offlineHost || !KEYS.length || !window.fetch) { api.ready = Promise.resolve(); return; }
+
+  /* ---------- JSON fark ve birleştirme ---------- */
+  const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+  const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+  function diff(base, cur, path = [], ops = []) {
+    if (same(base, cur)) return ops;
+    if (isObj(base) && isObj(cur)) {
+      for (const k of new Set([...Object.keys(base), ...Object.keys(cur)])) {
+        if (!(k in cur)) ops.push({ op: 'del', path: [...path, k] });
+        else if (!(k in base)) ops.push({ op: 'set', path: [...path, k], value: cur[k] });
+        else diff(base[k], cur[k], [...path, k], ops);
+      }
+      return ops;
+    }
+    if (Array.isArray(base) && Array.isArray(cur) && cur.length > base.length && same(base, cur.slice(0, base.length))) {
+      ops.push({ op: 'append', path, value: cur.slice(base.length) }); return ops;
+    }
+    if (typeof base === 'number' && typeof cur === 'number' && path[path.length - 1] === 'seq') { ops.push({ op: 'inc', path, value: cur - base }); return ops; }
+    ops.push({ op: 'set', path, value: cur }); return ops;
+  }
+  function apply(doc, ops) {
+    for (const o of ops) {
+      if (!o.path.length) { if (o.op === 'set') doc = JSON.parse(JSON.stringify(o.value)); continue; }
+      let t = doc; const p = o.path;
+      for (let i = 0; i < p.length - 1; i++) { if (!isObj(t[p[i]]) && !Array.isArray(t[p[i]])) t[p[i]] = {}; t = t[p[i]]; }
+      const k = p[p.length - 1];
+      if (o.op === 'del') { if (Array.isArray(t)) t.splice(+k, 1); else delete t[k]; }
+      else if (o.op === 'set') t[k] = JSON.parse(JSON.stringify(o.value));
+      else if (o.op === 'append') { if (Array.isArray(t[k])) t[k].push(...JSON.parse(JSON.stringify(o.value))); else t[k] = JSON.parse(JSON.stringify(o.value)); }
+      else if (o.op === 'inc') t[k] = (typeof t[k] === 'number' ? t[k] : 0) + o.value;
+    }
+    return doc;
+  }
+
+  /* ---------- yerel kayıt ---------- */
+  function loadMeta(k) { try { return JSON.parse(rawGet.call(store, META(k)) || 'null') || { version: 0, snap: null }; } catch (e) { return { version: 0, snap: null }; } }
+  function saveMeta(k) { try { rawSet.call(store, META(k), JSON.stringify(S.meta[k])); } catch (e) { console.warn('RenstekSync: yerel alan dolu', e); } }
+  function writeLocal(k, text) {
+    const old = rawGet.call(store, k);
+    if (old === text) return;
+    rawSet.call(store, k, text);
+    if (S.booted) window.dispatchEvent(new StorageEvent('storage', { key: k, oldValue: old, newValue: text, storageArea: store, url: location.href }));
+  }
+  Storage.prototype.setItem = function (k, v) {
+    rawSet.call(this, k, v);
+    if (this === store && KEYS.includes(k) && S.mode === 'server') schedule(k);
+  };
+
+  /* ---------- sunucu ile konuşma ---------- */
+  async function req(method, url, body) {
+    const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+    let j = null; try { j = await r.json(); } catch (e) {}
+    return { status: r.status, body: j };
+  }
+  function setOnline(v) { if (S.online === v) return; S.online = v; status(); }
+  function status() { const st = { mode: S.mode, online: S.online, pending: S.pending.size }; S.listeners.forEach(fn => { try { fn(st); } catch (e) {} }); pill(st); }
+
+  function schedule(k) { S.pending.add(k); clearTimeout(S.timers[k]); S.timers[k] = setTimeout(() => queue(k), 120); status(); }
+  function queue(k) { S.chain[k] = (S.chain[k] || Promise.resolve()).then(() => sync(k)).catch(() => {}); return S.chain[k]; }
+
+  // Yerel değişiklikleri sunucudaki son halin üzerine uygular ve gönderir.
+  async function sync(k) {
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const m = S.meta[k], local = rawGet.call(store, k);
+      if (local == null) { S.pending.delete(k); status(); return; }
+      if (m.snap === local) { S.pending.delete(k); status(); return; }
+      let res;
+      try { res = await req('PUT', `/api/docs/${encodeURIComponent(k)}`, { base: m.version, client: CLIENT, data: JSON.parse(local) }); }
+      catch (e) { setOnline(false); retryLater(k); return; }
+      setOnline(true);
+      if (res.status === 200) {
+        S.meta[k] = { version: res.body.version, snap: local }; saveMeta(k);
+        if (rawGet.call(store, k) === local) { S.pending.delete(k); status(); return; }
+        continue;
+      }
+      if (res.status === 409) { rebase(k, res.body.version, res.body.data); continue; }
+      console.warn('RenstekSync: kaydedilemedi', k, res.status, res.body); retryLater(k); return;
+    }
+    retryLater(k);
+  }
+  function rebase(k, version, serverData) {
+    const m = S.meta[k], local = rawGet.call(store, k);
+    let merged;
+    if (serverData == null) merged = local != null ? JSON.parse(local) : null;
+    else if (m.snap && local != null) merged = apply(JSON.parse(JSON.stringify(serverData)), diff(JSON.parse(m.snap), JSON.parse(local)));
+    else merged = serverData;
+    S.meta[k] = { version, snap: serverData == null ? null : JSON.stringify(serverData) }; saveMeta(k);
+    if (merged != null) writeLocal(k, JSON.stringify(merged));
+  }
+  function retryLater(k) { S.pending.add(k); status(); clearTimeout(S.timers[k]); S.timers[k] = setTimeout(() => queue(k), 4000); }
+
+  // Salt okunur anahtar: sunucudaki hali aynen alınır; sunucuda yoksa cihazdan da silinir.
+  async function pullRO(k) {
+    let res;
+    try { res = await req('GET', `/api/docs/${encodeURIComponent(k)}`); } catch (e) { setOnline(false); return; }
+    setOnline(true);
+    if (res.status !== 200 || !res.body) return;
+    const text = res.body.data == null ? null : JSON.stringify(res.body.data);
+    S.meta[k] = { version: res.body.version || 0, snap: text }; saveMeta(k);
+    const old = rawGet.call(store, k);
+    if (text == null) { if (old != null) { store.removeItem(k); if (S.booted) window.dispatchEvent(new StorageEvent('storage', { key: k, oldValue: old, newValue: null, storageArea: store, url: location.href })); } }
+    else writeLocal(k, text);
+  }
+  // Sunucudaki yeni sürümü çeker; bekleyen yerel değişiklik varsa üzerine uygular.
+  async function pull(k) {
+    if (RO.includes(k)) return pullRO(k);
+    let res;
+    try { res = await req('GET', `/api/docs/${encodeURIComponent(k)}`); } catch (e) { setOnline(false); return; }
+    setOnline(true);
+    const m = S.meta[k], local = rawGet.call(store, k);
+    if (res.status === 404 || (res.status === 200 && res.body && res.body.version === 0 && res.body.data == null)) {
+      if (m.version !== 0) { S.meta[k] = { version: 0, snap: null }; saveMeta(k); }
+      if (local != null) schedule(k);
+      return;
+    }
+    if (res.status !== 200) return;
+    if (res.body.version === m.version && m.snap === local) return;
+    const dirty = local != null && m.snap != null && local !== m.snap;
+    if (dirty) { rebase(k, res.body.version, res.body.data); schedule(k); }
+    else { const text = JSON.stringify(res.body.data); S.meta[k] = { version: res.body.version, snap: text }; saveMeta(k); writeLocal(k, text); }
+  }
+
+  /* ---------- canlı olaylar ---------- */
+  function listen() {
+    const es = new EventSource(`/api/events?app=${encodeURIComponent(APP)}&client=${CLIENT}`);
+    es.addEventListener('hello', e => { setOnline(true); const d = JSON.parse(e.data); RO.forEach(k => { const s = (d.docs || []).find(x => x.key === k); if ((s ? s.version : 0) !== S.meta[k].version) S.chain[k] = (S.chain[k] || Promise.resolve()).then(() => pull(k)).catch(() => {}); }); KEYS.forEach(k => { const s = (d.docs || []).find(x => x.key === k); if (!s || s.version !== S.meta[k].version || S.pending.has(k)) S.chain[k] = (S.chain[k] || Promise.resolve()).then(() => sync(k)).then(() => pull(k)).catch(() => {}); }); });
+    es.addEventListener('doc', e => { const d = JSON.parse(e.data); if (!ALL.includes(d.key) || d.client === CLIENT || d.version === S.meta[d.key].version) return; S.chain[d.key] = (S.chain[d.key] || Promise.resolve()).then(() => pull(d.key)).catch(() => {}); });
+    es.onerror = () => setOnline(false);
+  }
+  addEventListener('online', () => KEYS.forEach(queue));
+  addEventListener('beforeunload', e => { if (S.pending.size) { KEYS.forEach(queue); e.preventDefault(); e.returnValue = ''; } });
+
+  /* ---------- durum etiketi (yalnızca sorun varken görünür) ---------- */
+  let pillEl, pillT;
+  function pill(st) {
+    clearTimeout(pillT);
+    const bad = st.mode === 'server' && (!st.online || st.pending);
+    pillT = setTimeout(() => {
+      if (!pillEl) { pillEl = document.createElement('div'); pillEl.setAttribute('role', 'status'); pillEl.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9999;padding:6px 12px;border-radius:999px;font:500 12.5px Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18);display:none;align-items:center;gap:7px;pointer-events:none'; document.body && document.body.appendChild(pillEl); }
+      if (!bad) { pillEl.style.display = 'none'; return; }
+      pillEl.style.display = 'flex';
+      pillEl.style.background = st.online ? '#111827' : '#7c2d12'; pillEl.style.color = '#fff';
+      pillEl.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${st.online ? '#F26B1F' : '#fbbf24'}"></span>` + (st.online ? 'Kaydediliyor…' : 'Sunucuya bağlanılamıyor · değişiklikler bu cihazda bekliyor');
+    }, bad && st.online ? 1500 : bad ? 600 : 0);
+  }
+
+  /* ---------- açılış ---------- */
+  api.ready = (async () => {
+    let h = null;
+    try {
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 2500);
+      const r = await fetch('/api/health', { cache: 'no-store', signal: ctl.signal }); clearTimeout(t);
+      if (r.ok) h = await r.json();
+    } catch (e) {}
+    if (!h || h.app !== 'renstek-server') return; // demo modu
+    S.mode = 'server'; S.online = true;
+    ALL.forEach(k => { S.meta[k] = loadMeta(k); });
+    await Promise.all(ALL.map(k => pull(k)));
+    S.booted = true;
+    listen(); status();
+    // Açılıştan önce bekleyen yerel değişiklikleri gönder
+    KEYS.forEach(k => { if (rawGet.call(store, k) != null && rawGet.call(store, k) !== S.meta[k].snap) schedule(k); });
+  })().catch(e => { console.warn('RenstekSync:', e); });
+})();
+</script>
+<!-- renstek-sync:end -->
+<script>
+'use strict';
+RenstekSync.ready.then(() => {
+/* =========================================================
+   Renstek PMSM — otel personeli mobil uygulaması
+   Renstek PMS ile aynı veriyi (renstek-pms-v1) kullanır:
+   oda görevlisinin telefonda değiştirdiği oda durumu, arıza,
+   minibar ve kayıp eşya kayıtları resepsiyonda anında görünür.
+   ========================================================= */
+const VERSION = '1.0.0';
+const KEY = 'renstek-pms-v1';
+const DEMO_KEY = 'renstek-pmsm-demo';   // PMS verisi olmayan demoda (GitHub Pages) kendi örnek oteli
+const SETUP_KEY = 'renstek-setup-v1';
+const USER_KEY = 'renstek-pmsm-user';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ic = (n, c = '') => `<svg class="ic ${c}"><use href="#i-${n}"/></svg>`;
+const p2 = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const addDays = (s, n) => { const [y, m, d] = s.split('-').map(Number); const x = new Date(y, m - 1, d + n); return iso(x); };
+let TODAY = iso(new Date());
+const hm = t => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+const when = t => { const d = new Date(t); return iso(d) === TODAY ? 'bugün ' + hm(t) : d.toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+const money = v => '₺' + Math.round(v).toLocaleString('tr-TR');
+const first = n => String(n || '').split(' ')[0];
+const initials = n => String(n || '?').split(' ').filter(Boolean).map(x => x[0]).slice(0, 2).join('').toLocaleUpperCase('tr');
+const staffId = n => 'h-' + String(n).trim().toLocaleLowerCase('tr').replace(/[^a-z0-9çğıöşü]+/g, '-');
+
+const HK = { dirty: { n: 'Kirli', c: 'dirty' }, inspect: { n: 'Kontrol bekliyor', c: 'insp' }, clean: { n: 'Temiz', c: 'clean' }, dnd: { n: 'Rahatsız etmeyin', c: 'dnd' } };
+const MCAT = ['Klima', 'Tesisat', 'Elektrik', 'Mobilya', 'Elektronik', 'Boya / Tadilat', 'Genel bakım'];
+const PRIO = { low: { n: 'Düşük', c: 't-mute' }, mid: { n: 'Orta', c: 't-amb' }, high: { n: 'Acil', c: 't-err' } };
+const MINIBAR = [{ n: 'Su', price: 60 }, { n: 'Maden suyu', price: 70 }, { n: 'Kola', price: 120 }, { n: 'Meyve suyu', price: 130 }, { n: 'Bira', price: 220 }, { n: 'Şarap (küçük)', price: 450 }, { n: 'Çikolata', price: 150 }, { n: 'Cips', price: 110 }, { n: 'Kuruyemiş', price: 180 }];
+const LOST_QUICK = ['Şarj aleti', 'Telefon', 'Gözlük', 'Saat', 'Takı', 'Kıyafet', 'Ayakkabı', 'Cüzdan', 'Kitap', 'Oyuncak'];
+
+/* ---------- veri: sunucuda PMS'in verisi; demoda varsa PMS demosu, yoksa kendi örneği ---------- */
+const SERVER = RenstekSync.mode() === 'server';
+const hasRooms = k => { try { const d = JSON.parse(localStorage.getItem(k) || 'null'); return !!(d && Array.isArray(d.rooms) && d.rooms.length); } catch (e) { return false; } };
+const DATA = SERVER || hasRooms(KEY) ? KEY : DEMO_KEY;
+let S = load();
+function load() {
+  let d = null; try { d = JSON.parse(localStorage.getItem(DATA) || 'null'); } catch (e) {}
+  if (!d && DATA === DEMO_KEY) { d = seed(); try { localStorage.setItem(DEMO_KEY, JSON.stringify(d)); } catch (e) {} }
+  if (d) { d.res = d.res || []; d.maint = d.maint || []; d.staff = d.staff || []; d.hkFloor = d.hkFloor || {}; d.log = d.log || []; d.types = d.types || {}; d.seq = d.seq || 1; }
+  return d;
+}
+function save() { try { localStorage.setItem(DATA, JSON.stringify(S)); } catch (e) {} }
+// Her işlemde en güncel veri okunur, değişiklik uygulanır ve kaydedilir (başka cihazdaki değişiklik ezilmez)
+function mut(fn) { S = load(); if (!S) return; const r = fn(); save(); render(); return r; }
+function log(msg, icon) { S.log.unshift({ t: Date.now(), msg, icon }); S.log = S.log.slice(0, 60); }
+
+function readSetup() { try { const c = JSON.parse(localStorage.getItem(SETUP_KEY) || 'null'); return c && c.done ? c : null; } catch (e) { return null; } }
+// Giriş yapabilen personel: sunucu kurulumundaki otel personeli (kendi PIN'leriyle) ya da PMS'teki personel (demo PIN 1234)
+function people() {
+  const c = readSetup();
+  if (c && (c.hstaff || []).length) return c.hstaff.map(p => ({ id: staffId(p.n), n: p.n, role: p.role || 'Oda görevlisi', pin: String(p.pin || '') }));
+  return (S ? S.staff : []).map(p => ({ id: p.id, n: p.name, role: p.role, pin: '1234' }));
+}
+const demoPins = () => { const c = readSetup(); return !(c && (c.hstaff || []).length); };
+
+/* ---------- yetkiler ---------- */
+const UI = { user: localStorage.getItem(USER_KEY) || null, loginAs: null, pin: '', tab: 'odalar', scope: null, floor: 'all', st: 'all', theme: localStorage.getItem('renstek-pmsm-theme') || 'light', mb: {}, f: {} };
+const me = () => people().find(p => p.n === UI.user) || null;
+const role = () => (me() || {}).role || '';
+const isChief = () => ['Kat şefi', 'Müdür'].includes(role());
+const isTech = () => ['Teknik servis', 'Müdür'].includes(role());
+const isDesk = () => ['Resepsiyon', 'Müdür', 'Kat şefi'].includes(role());
+const myFloors = () => { const m = me(); if (!m) return []; const fl = new Set(S.rooms.map(r => r.floor)); return Object.keys(S.hkFloor).filter(f => S.hkFloor[f] === m.id && fl.has(+f)).map(Number).sort((a, b) => a - b); };
+const hasChief = () => people().some(p => p.role === 'Kat şefi');
+function checkUser() { if (UI.user && !me()) { UI.user = null; localStorage.removeItem(USER_KEY); } }
+
+/* ---------- odalar ---------- */
+const room = no => S.rooms.find(r => r.no === +no);
+const live = r => r.status === 'confirmed' || r.status === 'inhouse';
+const stayOf = no => S.res.find(r => r.room === no && r.status === 'inhouse') || null;
+const depOf = no => S.res.find(r => r.room === no && r.out === TODAY && (r.status === 'inhouse' || r.status === 'out')) || null;
+const arrOf = no => S.res.find(r => r.room === no && r.in === TODAY && live(r)) || null;
+const mtOf = no => S.maint.filter(m => m.status !== 'done' && (m.rooms || []).includes(no) && m.from <= TODAY && m.to >= TODAY);
+const cleaning = r => r.hk === 'dirty' && !!r.hkStart;
+const staffName = id => (S.staff.find(x => x.id === id) || {}).name || '';
+function info(r) {
+  const stay = stayOf(r.no), dep = depOf(r.no), arr = arrOf(r.no), mt = mtOf(r.no);
+  return { stay, dep, arr, mt, occ: !!stay && !(dep && dep.status === 'out') };
+}
+// Temizlik sırası: bugün giriş olan kirli odalar önce (misafir gelecek), sonra boşalan odalar, sonra konaklama temizliği
+function prio(r) {
+  const x = info(r);
+  if (x.mt.length) return 9;
+  if (cleaning(r)) return 0;
+  if (r.hk === 'dirty') return x.arr ? 1 : x.dep && x.dep.status === 'out' ? 2 : x.dep ? 3 : 4;
+  if (r.hk === 'inspect') return 5;
+  if (r.hk === 'dnd') return 6;
+  return 7;
+}
+function stLabel(r) {
+  const x = info(r);
+  if (x.mt.length) return 'Bakımda';
+  if (cleaning(r)) return 'Temizleniyor';
+  return HK[r.hk] ? HK[r.hk].n : r.hk;
+}
+function stClass(r) { if (mtOf(r.no).length) return 'mt'; if (cleaning(r)) return 'prog'; return (HK[r.hk] || HK.clean).c; }
+function occText(r) {
+  const x = info(r), a = [];
+  if (x.dep) a.push(x.dep.status === 'out' ? 'Çıkış yaptı' : 'Bugün çıkış');
+  else if (x.stay) a.push('Dolu');
+  else a.push('Boş');
+  if (x.arr) a.push('giriş ' + (S.hotel && S.hotel.cin || '14:00'));
+  return a.join(' · ');
+}
+
+/* ---------- çizim ---------- */
+function applyTheme() { document.documentElement.dataset.theme = UI.theme; document.querySelector('meta[name=theme-color]').content = UI.theme === 'dark' ? '#141a22' : '#ffffff'; }
+let snT; function toast(m) { const s = $('#snack'); s.textContent = m; s.classList.add('show'); clearTimeout(snT); snT = setTimeout(() => s.classList.remove('show'), 2400); }
+function sheet(html) { $('#sheet').innerHTML = '<div class="grab"></div>' + html; $('#scrim').classList.add('open'); }
+function closeSheet() { $('#scrim').classList.remove('open'); UI.open = null; }
+const sheetOpen = () => $('#scrim').classList.contains('open');
+
+function render() {
+  const v = $('#view');
+  if (!S) { v.innerHTML = noData(); return; }
+  if (!UI.user) { v.innerHTML = loginView(); return; }
+  if (UI.scope == null) UI.scope = role() === 'Oda görevlisi' && myFloors().length ? 'mine' : 'all';
+  const body = UI.tab === 'ariza' ? faultsView() : UI.tab === 'kayip' ? lostView() : UI.tab === 'profil' ? profileView() : roomsView();
+  const sc = $('.body') && UI.lastTab === UI.tab ? $('.body').scrollTop : 0;
+  v.innerHTML = body + tabsHtml(); UI.lastTab = UI.tab;
+  if (sc && $('.body')) $('.body').scrollTop = sc;
+}
+function noData() {
+  return `<div class="login"><img class="logo" src="assets/icon.svg" alt=""><h1 class="wm" style="font-size:26px">renstek <span>pmsm</span></h1>
+    <p>Otelin verileri henüz yok.</p><div class="empty" style="text-align:left">Renstek PMS'i resepsiyondaki bilgisayarda bir kez açın; odalar ve rezervasyonlar buraya kendiliğinden gelir.<br><br>Kurulumu sunucunun ana sayfasındaki <b>Kurulum</b>'dan yapabilirsiniz.</div>
+    <button class="btn btn-tonal btn-block" style="margin-top:14px" data-a="reload">Tekrar dene</button></div>`;
+}
+function tabsHtml() {
+  const open = S.maint.filter(m => m.status !== 'done' && m.from <= TODAY).length, lost = (S.lost || []).filter(x => x.status === 'kept').length;
+  const T = [['odalar', 'bed', 'Odalar'], ['ariza', 'build', 'Arızalar', open], ['kayip', 'box', 'Kayıp eşya', lost], ['profil', 'user', 'Profil']];
+  return `<nav class="tabs">${T.map(([id, i, n, b]) => `<button class="tab${UI.tab === id ? ' on' : ''}" data-a="tab" data-t="${id}">${ic(i)}<span>${n}</span>${b ? `<span class="bd">${b}</span>` : ''}</button>`).join('')}</nav>`;
+}
+
+function loginView() {
+  const P = people();
+  if (!UI.loginAs) return `<div class="login"><img class="logo" src="assets/icon.svg" alt=""><h1 class="wm" style="font-size:26px">renstek <span>pmsm</span></h1><p>${esc(S.hotel && S.hotel.name || 'Otel')} · personel girişi</p>
+    <div style="display:flex;flex-direction:column;gap:8px">${P.length ? P.map(p => `<button class="opt" data-a="loginAs" data-s="${esc(p.n)}"><span class="nb">${esc(initials(p.n))}</span><span class="t"><b>${esc(p.n)}</b><span>${esc(p.role)}</span></span>${ic('cr', 's')}</button>`).join('') : '<div class="empty">Personel tanımlı değil. Sunucudaki <b>Kurulum → Otel personeli</b> adımından ekleyin.</div>'}</div>
+    ${demoPins() && P.length ? '<p class="muted" style="font-size:12.5px;margin:auto 0 0;padding-top:20px;text-align:center">Demo · PIN: 1234</p>' : ''}</div>`;
+  return `<div class="login"><button class="ibtn" data-a="loginBack" style="margin:-8px 0 8px -8px">${ic('back')}</button><h1>${esc(UI.loginAs)}</h1><p>PIN kodunu gir</p>
+    <div class="pin">${[0, 1, 2, 3].map(i => `<i class="${UI.pin.length > i ? 'f' : ''}"></i>`).join('')}</div>
+    <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-a="pin" data-n="${n}">${n}</button>`).join('')}<span></span><button data-a="pin" data-n="0">0</button><button data-a="pinDel">${ic('back')}</button></div></div>`;
+}
+
+/* ---------- Odalar ---------- */
+function scopeRooms() {
+  const mf = myFloors();
+  return S.rooms.filter(r => (UI.scope !== 'mine' || mf.includes(r.floor)) && (UI.floor === 'all' || r.floor === +UI.floor));
+}
+function roomsView() {
+  const m = me(), mf = myFloors(), base = scopeRooms();
+  const cnt = k => base.filter(r => !mtOf(r.no).length && (k === 'prog' ? cleaning(r) : k === 'dirty' ? r.hk === 'dirty' && !cleaning(r) : r.hk === k)).length;
+  const shown = base.filter(r => UI.st === 'all' || (UI.st === 'prog' ? cleaning(r) : UI.st === 'dirty' ? r.hk === 'dirty' && !cleaning(r) : UI.st === 'mt' ? mtOf(r.no).length : r.hk === UI.st))
+    .sort((a, b) => prio(a) - prio(b) || a.no - b.no);
+  const floors = [...new Set(S.rooms.map(r => r.floor))].sort((a, b) => a - b);
+  const insp = S.rooms.filter(r => r.hk === 'inspect' && !mtOf(r.no).length).length;
+  const sub = `${esc(first(UI.user))} · ${esc(m.role)}${mf.length ? ' · ' + mf.join(', ') + '. kat' : ''}`;
+  const inst = localStorage.getItem('renstek-pmsm-nopwa') ? '' : `<div class="pwa-btn pwabar">${ic('install')}<span class="t"><b>PMSM'yi telefona yükle</b><span>Uygulama gibi tam ekran açılır</span></span><button class="btn btn-filled btn-sm" data-pwa-install>Yükle</button><button class="ibtn" data-a="noPwa" title="Kapat">${ic('x', 's')}</button></div>`;
+  return `<header class="top"><div class="tt"><h1>Odalar</h1><div class="sub">${sub}</div></div><span class="muted num" style="font-size:13px">${hm(Date.now())}</span></header>
+    <div class="body">${inst}
+      ${mf.length || UI.scope === 'mine' ? `<div class="seg" style="margin-bottom:10px"><button class="${UI.scope === 'mine' ? 'on' : ''}" data-a="scope" data-v="mine">Benim katlarım</button><button class="${UI.scope === 'all' ? 'on' : ''}" data-a="scope" data-v="all">Tüm otel</button></div>` : ''}
+      ${isChief() && insp ? `<button class="banner" data-a="st" data-v="inspect">${ic('eye')}<span><b>${insp} oda kontrol bekliyor</b><span>Temizlenen odaları kontrol edip onaylayın</span></span>${ic('cr', 's')}</button>` : ''}
+      <div class="stat4">${[['dirty', 'kirli'], ['prog', 'temizleniyor'], ['inspect', 'kontrol'], ['clean', 'temiz']].map(([k, n]) => `<button class="${UI.st === k ? 'on' : ''}" data-a="st" data-v="${UI.st === k ? 'all' : k}"><b class="num">${cnt(k)}</b><span>${n}</span></button>`).join('')}</div>
+      ${(() => { const fl = UI.scope === 'mine' ? mf : floors; return fl.length > 1 ? `<div class="chips" style="margin:12px 0 4px"><button class="chip${UI.floor === 'all' ? ' on' : ''}" data-a="floor" data-v="all">Tüm katlar</button>${fl.map(f => `<button class="chip${+UI.floor === f ? ' on' : ''}" data-a="floor" data-v="${f}">${f}. kat</button>`).join('')}</div>` : ''; })()}
+      ${UI.st !== 'all' ? `<div class="chips" style="margin:10px 0 0"><button class="chip on" data-a="st" data-v="all">${{ dirty: 'Kirli', prog: 'Temizleniyor', inspect: 'Kontrol bekliyor', clean: 'Temiz', dnd: 'Rahatsız etmeyin', mt: 'Bakımda' }[UI.st]} ${ic('x', 'xs')}</button></div>` : ''}
+      ${UI.scope === 'mine' && !mf.length ? `<div class="empty">Size atanmış kat yok. Kat şefi ya da resepsiyon PMS'te <b>Kat hizmetleri</b>'nden kat atar.</div>` : ''}
+      ${shown.length ? `<div class="rgrid">${shown.map(rcard).join('')}</div>` : base.length ? '<div class="empty" style="margin-top:8px">Bu durumda oda yok</div>' : ''}
+    </div>`;
+}
+function rcard(r) {
+  const x = info(r), cls = stClass(r);
+  const who = cleaning(r) ? first(r.hkStartBy) : r.hk === 'inspect' && r.hkBy ? first(r.hkBy) : '';
+  return `<button class="rc rc-${cls}" data-a="room" data-no="${r.no}"><b>${r.no}</b><span class="s">${stLabel(r)}</span><span>${occText(r)}</span>
+    <span class="mini">${x.arr ? `<i class="arr" title="Bugün giriş">${ic('in', 'xs')}</i>` : ''}${x.mt.length ? ic('build', 'xs') : ''}${who ? `<em>${esc(who)}</em>` : ''}</span></button>`;
+}
+
+function roomSheet(no) {
+  const r = room(no); if (!r) return closeSheet(); UI.open = { k: 'room', no: r.no };
+  const x = info(r), t = S.types[r.type], cls = stClass(r), cin = S.hotel && S.hotel.cin || '14:00';
+  const g = x.stay || (x.dep && x.dep.status !== 'out' ? x.dep : null);
+  const rows = [];
+  if (g) rows.push(['Misafir', `${g.ad || 1} yetişkin${g.ch ? ' · ' + g.ch + ' çocuk' : ''} · çıkış ${g.out === TODAY ? 'bugün' : new Date(g.out).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}`]);
+  if (x.arr) rows.push(['Bugün giriş', `${cin} · ${x.arr.ad || 1} yetişkin${x.arr.ch ? ' · ' + x.arr.ch + ' çocuk' : ''}`]);
+  if (cleaning(r)) rows.push(['Temizlik', `${esc(r.hkStartBy || '')} · ${hm(r.hkStart)}'den beri`]);
+  else if (r.hkBy && r.hkAt) rows.push(['Son işlem', `${HK[r.hk] ? HK[r.hk].n : ''} · ${esc(r.hkBy)} · ${when(r.hkAt)}`]);
+  if (r.note) rows.push(['Oda notu', esc(r.note)]);
+  const acts = [];
+  if (x.mt.length) acts.push(`<div class="warn">${ic('build', 's')}<span><b>Bakımda</b> · ${x.mt.map(m => esc(m.cat + ': ' + m.reason)).join(' · ')}</span></div>`);
+  if (r.hk === 'dirty' && !cleaning(r)) acts.push(`<button class="btn btn-filled btn-block big" data-a="hkStart" data-no="${r.no}">${ic('play', 's')} Temizliğe başla</button>`);
+  if (cleaning(r)) acts.push(`<button class="btn btn-ok btn-block big" data-a="hkDone" data-no="${r.no}">${ic('check', 's')} Temizlik bitti</button><button class="btn btn-tonal btn-block" data-a="hkCancel" data-no="${r.no}">Temizliği bırak</button>`);
+  if (r.hk === 'inspect') acts.push(isChief() ? `<button class="btn btn-ok btn-block big" data-a="hkOk" data-no="${r.no}">${ic('check', 's')} Kontrol edildi · temiz</button><button class="btn btn-amb btn-block" data-a="hkSet" data-no="${r.no}" data-v="dirty">Yeniden temizlensin</button>` : `<div class="hint">Kat şefinin kontrolünü bekliyor.</div>`);
+  if (r.hk === 'clean') acts.push(`<button class="btn btn-tonal btn-block" data-a="hkSet" data-no="${r.no}" data-v="dirty">Kirli olarak işaretle</button>`);
+  if (r.hk === 'dnd') acts.push(`<button class="btn btn-tonal btn-block" data-a="hkSet" data-no="${r.no}" data-v="dirty">Rahatsız etmeyin kalktı · kirli</button><button class="btn btn-tonal btn-block" data-a="hkSet" data-no="${r.no}" data-v="clean">Rahatsız etmeyin kalktı · temiz</button>`);
+  else if (x.occ && !cleaning(r)) acts.push(`<button class="btn btn-tonal btn-block" data-a="hkSet" data-no="${r.no}" data-v="dnd">${ic('dnd', 's')} Kapıda "Rahatsız etmeyin" var</button>`);
+  sheet(`<div class="rh"><span class="rno rc-${cls}">${r.no}</span><div style="flex:1;min-width:0"><h2>Oda ${r.no}</h2><div class="muted" style="font-size:13.5px">${esc(t ? t.n : r.type)} · ${r.floor}. kat · ${occText(r)}</div></div><span class="tag t-${cls}">${stLabel(r)}</span></div>
+    ${rows.length ? `<dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}
+    <div class="acts">${acts.join('')}</div>
+    <div class="sect">Diğer</div>
+    <div class="acts" style="margin-top:0">
+      ${x.stay ? `<button class="opt" data-a="mbOpen" data-no="${r.no}">${ic('glass')}<span class="t"><b>Minibar</b><span>Tüketilenleri misafirin hesabına yaz</span></span>${ic('cr', 's')}</button>` : ''}
+      <button class="opt" data-a="fNew" data-no="${r.no}">${ic('alert')}<span class="t"><b>Arıza bildir</b><span>Teknik servise iletilir${x.mt.length ? ' · ' + x.mt.length + ' açık kayıt var' : ''}</span></span>${ic('cr', 's')}</button>
+      <button class="opt" data-a="lNew" data-no="${r.no}">${ic('box')}<span class="t"><b>Kayıp eşya kaydet</b><span>Odada unutulan eşya</span></span>${ic('cr', 's')}</button>
+    </div>`);
+}
+
+/* ---------- Minibar ---------- */
+function mbSheet(no) {
+  UI.open = { k: 'mb', no };
+  const list = S.minibar && S.minibar.length ? S.minibar : MINIBAR, q = UI.mb;
+  const tot = list.reduce((a, p, i) => a + (q[i] || 0) * p.price, 0), n = Object.values(q).reduce((a, b) => a + b, 0);
+  sheet(`<div class="row" style="gap:8px"><button class="ibtn" data-a="room" data-no="${no}" style="margin-left:-8px">${ic('back')}</button><div><h2>Minibar · Oda ${no}</h2><div class="muted" style="font-size:13px">Tüketilen ürünleri seçin</div></div></div>
+    <div class="plist" style="margin-top:12px">${list.map((p, i) => `<div class="pi"><div class="t"><b>${esc(p.n)}</b><span>${money(p.price)}</span></div>
+      <div class="step">${q[i] ? `<button data-a="mbQ" data-i="${i}" data-d="-1">−</button><span>${q[i]}</span>` : ''}<button class="add" data-a="mbQ" data-i="${i}" data-d="1">+</button></div></div>`).join('')}</div>
+    <button class="btn btn-filled btn-block big" style="margin-top:14px" data-a="mbPost" data-no="${no}" ${n ? '' : 'disabled'}>${n ? `Hesaba yaz · ${money(tot)}` : 'Ürün seçin'}</button>`);
+}
+
+/* ---------- Arızalar ---------- */
+function faultsView() {
+  const open = S.maint.filter(m => m.status !== 'done' && m.from <= TODAY);
+  const po = { high: 0, mid: 1, low: 2 };
+  open.sort((a, b) => (po[a.prio] ?? 1) - (po[b.prio] ?? 1) || (b.created || 0) - (a.created || 0));
+  const plan = S.maint.filter(m => m.status !== 'done' && m.from > TODAY).sort((a, b) => a.from < b.from ? -1 : 1).slice(0, 8);
+  const done = S.maint.filter(m => m.status === 'done' && m.doneAt && iso(new Date(m.doneAt)) === TODAY);
+  const mine = m => isTech() && m.who === (me() || {}).id;
+  return `<header class="top"><div class="tt"><h1>Arızalar</h1><div class="sub">${open.length} açık kayıt${isTech() ? ' · ' + open.filter(mine).length + ' tanesi sizde' : ''}</div></div><button class="btn btn-filled btn-sm" data-a="fNew">${ic('plus', 's')} Bildir</button></header>
+    <div class="body">
+      ${open.length ? `<div class="flist">${open.map(fcard).join('')}</div>` : '<div class="empty">Açık arıza yok</div>'}
+      ${done.length ? `<div class="sect">Bugün giderilen · ${done.length}</div><div class="flist">${done.map(fcard).join('')}</div>` : ''}
+      ${plan.length ? `<div class="sect">Planlı bakım</div><div class="flist">${plan.map(fcard).join('')}</div>` : ''}
+    </div>`;
+}
+function fcard(m) {
+  const done = m.status === 'done', late = !done && m.to < TODAY;
+  return `<button class="fc${done ? ' done' : ''}" data-a="fault" data-id="${m.id}"><span class="fr">${(m.rooms || []).slice(0, 3).join(', ')}${(m.rooms || []).length > 3 ? '…' : ''}</span>
+    <span class="t"><b>${esc(m.cat)}${late ? ' <i class="late">gecikti</i>' : ''}</b><span>${esc(m.reason || '')}</span><small>${m.by ? esc(first(m.by)) + ' · ' : ''}${m.created ? when(m.created) : ''}${m.who ? ' · ' + esc(first(staffName(m.who))) : ''}${m.from > TODAY ? ' · ' + new Date(m.from).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) : ''}</small></span>
+    ${done ? '<span class="tag t-ok">Giderildi</span>' : `<span class="tag ${(PRIO[m.prio] || PRIO.mid).c}">${(PRIO[m.prio] || PRIO.mid).n}</span>`}</button>`;
+}
+function faultSheet(id) {
+  const m = S.maint.find(x => x.id === id); if (!m) return closeSheet(); UI.open = { k: 'fault', id };
+  const done = m.status === 'done', mineNow = m.who && m.who === (me() || {}).id;
+  sheet(`<div class="rh"><span class="rno rc-mt">${(m.rooms || [])[0] || '—'}</span><div style="flex:1;min-width:0"><h2>${esc(m.cat)}</h2><div class="muted" style="font-size:13.5px">Oda ${(m.rooms || []).join(', ')}</div></div><span class="tag ${done ? 't-ok' : (PRIO[m.prio] || PRIO.mid).c}">${done ? 'Giderildi' : (PRIO[m.prio] || PRIO.mid).n}</span></div>
+    <dl class="kv"><dt>Arıza</dt><dd>${esc(m.reason || '—')}</dd>${m.by ? `<dt>Bildiren</dt><dd>${esc(m.by)}${m.created ? ' · ' + when(m.created) : ''}</dd>` : ''}
+      <dt>Tarih</dt><dd>${m.from === m.to ? new Date(m.from).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : new Date(m.from).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) + ' – ' + new Date(m.to).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}</dd>
+      ${m.who ? `<dt>Sorumlu</dt><dd>${esc(staffName(m.who) || '—')}</dd>` : ''}${m.note ? `<dt>Not</dt><dd>${esc(m.note)}</dd>` : ''}${done && m.doneBy ? `<dt>Gideren</dt><dd>${esc(m.doneBy)}${m.doneAt ? ' · ' + when(m.doneAt) : ''}</dd>` : ''}</dl>
+    ${!done && isTech() ? `<div class="acts">
+      ${mineNow ? '' : `<button class="btn btn-tonal btn-block" data-a="fTake" data-id="${m.id}">${ic('user', 's')} Üstlen</button>`}
+      <textarea class="note" id="fNote" placeholder="Yapılan iş (isteğe bağlı)">${esc(UI.f.note || '')}</textarea>
+      <button class="btn btn-ok btn-block big" data-a="fDone" data-id="${m.id}">${ic('check', 's')} Giderildi</button></div>` : !done ? '<div class="hint" style="margin-top:12px">Teknik servis giderince kapanır.</div>' : ''}`);
+}
+function faultNew(no) {
+  UI.open = { k: 'fnew', no: no || '' };
+  const f = UI.f; f.cat = f.cat || 'Genel bakım'; f.prio = f.prio || 'mid';
+  sheet(`<div class="row" style="gap:8px">${no ? `<button class="ibtn" data-a="room" data-no="${no}" style="margin-left:-8px">${ic('back')}</button>` : ''}<h2>Arıza bildir</h2></div>
+    ${no ? `<div class="muted" style="font-size:13.5px">Oda ${no}</div>` : `<label class="lb">Oda numarası</label><input class="xin" id="fRoom" inputmode="numeric" value="${esc(f.room || '')}" placeholder="ör. 305">`}
+    <label class="lb">Ne arızalı?</label><div class="chips wrap">${MCAT.map(c => `<button class="chip${f.cat === c ? ' on' : ''}" data-a="fCat" data-v="${c}">${c}</button>`).join('')}</div>
+    <label class="lb">Öncelik</label><div class="seg">${Object.entries(PRIO).map(([k, p]) => `<button class="${f.prio === k ? 'on' : ''}" data-a="fPrio" data-v="${k}">${p.n}</button>`).join('')}</div>
+    <label class="lb">Açıklama</label><textarea class="note" id="fReason" placeholder="ör. Klima soğutmuyor, su damlatıyor">${esc(f.reason || '')}</textarea>
+    <button class="btn btn-filled btn-block big" style="margin-top:14px" data-a="fSave">Teknik servise gönder</button>`);
+}
+
+/* ---------- Kayıp eşya ---------- */
+function lostView() {
+  const L = (S.lost || []).slice().sort((a, b) => (a.status === 'kept' ? 0 : 1) - (b.status === 'kept' ? 0 : 1) || b.t - a.t);
+  const kept = L.filter(x => x.status === 'kept'), back = L.filter(x => x.status !== 'kept').slice(0, 20);
+  const card = x => `<button class="fc${x.status !== 'kept' ? ' done' : ''}" data-a="lost" data-id="${x.id}"><span class="fr">${x.room || '—'}</span><span class="t"><b>${esc(x.item)}</b><span>${esc(x.note || '')}</span><small>${esc(first(x.by || ''))} · ${when(x.t)}</small></span>${x.status === 'kept' ? '<span class="tag t-amb">Depoda</span>' : '<span class="tag t-ok">Teslim edildi</span>'}</button>`;
+  return `<header class="top"><div class="tt"><h1>Kayıp eşya</h1><div class="sub">${kept.length} eşya depoda</div></div><button class="btn btn-filled btn-sm" data-a="lNew">${ic('plus', 's')} Kaydet</button></header>
+    <div class="body">${kept.length ? `<div class="flist">${kept.map(card).join('')}</div>` : '<div class="empty">Depoda bekleyen eşya yok</div>'}
+      ${back.length ? `<div class="sect">Teslim edilenler</div><div class="flist">${back.map(card).join('')}</div>` : ''}</div>`;
+}
+function lostNew(no) {
+  UI.open = { k: 'lnew', no: no || '' };
+  const f = UI.f;
+  sheet(`<div class="row" style="gap:8px">${no ? `<button class="ibtn" data-a="room" data-no="${no}" style="margin-left:-8px">${ic('back')}</button>` : ''}<h2>Kayıp eşya kaydet</h2></div>
+    ${no ? `<div class="muted" style="font-size:13.5px">Oda ${no}</div>` : `<label class="lb">Bulunduğu oda (ya da boş bırakın)</label><input class="xin" id="lRoom" inputmode="numeric" value="${esc(f.room || '')}" placeholder="ör. 305">`}
+    <label class="lb">Eşya</label><input class="xin" id="lItem" value="${esc(f.item || '')}" placeholder="ör. Siyah şarj aleti" maxlength="80">
+    <div class="chips wrap" style="margin-top:8px">${LOST_QUICK.map(q => `<button class="chip" data-a="lQuick" data-v="${q}">${q}</button>`).join('')}</div>
+    <label class="lb">Not</label><textarea class="note" id="lNote" placeholder="ör. Komodinin çekmecesinde, resepsiyona teslim edildi">${esc(f.note || '')}</textarea>
+    <button class="btn btn-filled btn-block big" style="margin-top:14px" data-a="lSave">Kaydet</button>`);
+}
+function lostSheet(id) {
+  const x = (S.lost || []).find(z => z.id === id); if (!x) return closeSheet(); UI.open = { k: 'lost', id };
+  sheet(`<h2>${esc(x.item)}</h2><div class="muted" style="font-size:13.5px">${x.room ? 'Oda ' + x.room : 'Oda belirtilmedi'}</div>
+    <dl class="kv"><dt>Bulan</dt><dd>${esc(x.by || '')} · ${when(x.t)}</dd>${x.note ? `<dt>Not</dt><dd>${esc(x.note)}</dd>` : ''}${x.status !== 'kept' ? `<dt>Teslim</dt><dd>${esc(x.doneBy || '')}${x.doneAt ? ' · ' + when(x.doneAt) : ''}</dd>` : ''}</dl>
+    ${x.status === 'kept' && isDesk() ? `<div class="acts"><button class="btn btn-ok btn-block big" data-a="lDone" data-id="${x.id}">${ic('check', 's')} Sahibine teslim edildi</button></div>` : ''}`);
+}
+
+/* ---------- Profil ---------- */
+function profileView() {
+  const m = me(), mf = myFloors(), floors = [...new Set(S.rooms.map(r => r.floor))].sort((a, b) => a - b);
+  const maids = S.staff.filter(x => /oda|kat/i.test(x.role));
+  return `<header class="top"><div class="tt"><h1>Profil</h1><div class="sub">Renstek PMSM v${VERSION}</div></div></header>
+    <div class="body"><div class="opt" style="cursor:default"><span class="nb">${esc(initials(UI.user))}</span><span class="t"><b>${esc(UI.user)}</b><span>${esc(m.role)}${mf.length ? ' · ' + mf.join(', ') + '. kat' : ''}</span></span></div>
+    ${isChief() && maids.length ? `<div class="sect">Kat görevlendirme</div><div class="plist">${floors.map(f => `<div class="pi"><div class="t"><b>${f}. kat</b><span>${S.rooms.filter(r => r.floor === f).length} oda</span></div>
+      <select class="sel" data-in="hkFloor" data-f="${f}"><option value="">—</option>${maids.map(s => `<option value="${esc(s.id)}" ${S.hkFloor[f] === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div>`).join('')}</div>` : ''}
+    <div class="sect">Ayarlar</div>
+    <div class="acts" style="display:flex;flex-direction:column;gap:8px;margin-top:0">
+      <button class="opt shell-btn" data-shell-settings>${ic('set')}<span class="t"><b>Sunucu ayarları</b><span>${esc(location.host)} · uygulama v${esc(window.RENSTEK_SHELL ? RENSTEK_SHELL.version : '')}</span></span></button>
+      <button class="opt pwa-btn" data-pwa-install>${ic('install')}<span class="t"><b>Telefona yükle</b><span>Ana ekrandan tek dokunuşla, tam ekran açılır</span></span></button>
+      <button class="opt" data-a="theme">${ic('moon')}<span class="t"><b>Koyu tema</b><span>${UI.theme === 'dark' ? 'Açık' : 'Kapalı'}</span></span></button>
+      <div class="opt" style="cursor:default">${ic('hotel')}<span class="t"><b>${esc(S.hotel && S.hotel.name || 'Otel')}</b><span>${SERVER ? 'Renstek PMS ile canlı bağlı' : DATA === KEY ? 'Demo · PMS demosuyla ortak' : 'Demo · örnek otel'}</span></span></div>
+      <button class="opt" data-a="logout">${ic('out')}<span class="t"><b>Çıkış yap</b><span>Başka çalışan girsin</span></span></button>
+    </div></div>`;
+}
+
+/* ---------- işlemler ---------- */
+const reopen = () => { const o = UI.open; if (!o || !sheetOpen()) return; if (o.k === 'room') roomSheet(o.no); else if (o.k === 'fault') faultSheet(o.id); else if (o.k === 'lost') lostSheet(o.id); else if (o.k === 'mb') mbSheet(o.no); };
+function hkChange(no, fn, msg) {
+  mut(() => { const r = room(no); if (!r) return; fn(r); if (msg) log(msg(r), 'clean'); });
+  reopen();
+}
+const A = {
+  tab: t => { UI.tab = t.dataset.t; render(); $('.body') && ($('.body').scrollTop = 0); },
+  reload: () => location.reload(),
+  noPwa: () => { localStorage.setItem('renstek-pmsm-nopwa', '1'); render(); },
+  loginAs: t => { UI.loginAs = t.dataset.s; UI.pin = ''; render(); },
+  loginBack: () => { UI.loginAs = null; UI.pin = ''; render(); },
+  pin: t => {
+    if (UI.pin.length >= 4) return; UI.pin += t.dataset.n; render();
+    if (UI.pin.length === 4) setTimeout(() => {
+      const p = people().find(x => x.n === UI.loginAs);
+      if (p && p.pin && p.pin === UI.pin) { UI.user = p.n; localStorage.setItem(USER_KEY, p.n); UI.loginAs = null; UI.scope = null; UI.tab = 'odalar'; UI.floor = 'all'; UI.st = 'all'; toast('Hoş geldin, ' + first(p.n)); }
+      else { toast('PIN hatalı'); navigator.vibrate && navigator.vibrate(120); }
+      UI.pin = ''; render();
+    }, 120);
+  },
+  pinDel: () => { UI.pin = UI.pin.slice(0, -1); render(); },
+  logout: () => { UI.user = null; localStorage.removeItem(USER_KEY); UI.scope = null; render(); },
+  theme: () => { UI.theme = UI.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('renstek-pmsm-theme', UI.theme); applyTheme(); render(); },
+  scope: t => { UI.scope = t.dataset.v; UI.floor = 'all'; render(); },
+  floor: t => { UI.floor = t.dataset.v; render(); },
+  st: t => { UI.st = t.dataset.v; render(); },
+  room: t => { UI.mb = {}; UI.f = {}; roomSheet(+t.dataset.no); },
+  hkStart: t => hkChange(+t.dataset.no, r => { r.hkStart = Date.now(); r.hkStartBy = UI.user; }, r => `${r.no} temizliğine başlandı · ${UI.user}`),
+  hkCancel: t => hkChange(+t.dataset.no, r => { delete r.hkStart; delete r.hkStartBy; }),
+  hkDone: t => {
+    const chk = hasChief() && !isChief();
+    hkChange(+t.dataset.no, r => { const mins = r.hkStart ? Math.max(1, Math.round((Date.now() - r.hkStart) / 6e4)) : 0; r.hk = chk ? 'inspect' : 'clean'; r.hkBy = UI.user; r.hkAt = Date.now(); r.hkMin = mins; delete r.hkStart; delete r.hkStartBy; },
+      r => `${r.no} temizlendi${r.hkMin ? ' (' + r.hkMin + ' dk)' : ''} · ${UI.user}${chk ? ' · kontrol bekliyor' : ''}`);
+    closeSheet(); toast(chk ? 'Temizlendi · kat şefi kontrolüne gönderildi' : 'Oda temiz ve satışa hazır');
+  },
+  hkOk: t => { hkChange(+t.dataset.no, r => { r.hk = 'clean'; r.hkBy = UI.user; r.hkAt = Date.now(); }, r => `${r.no} kontrol edildi, temiz · ${UI.user}`); closeSheet(); toast('Oda temiz ve satışa hazır'); },
+  hkSet: t => { const v = t.dataset.v; hkChange(+t.dataset.no, r => { r.hk = v; r.hkBy = UI.user; r.hkAt = Date.now(); delete r.hkStart; delete r.hkStartBy; }, r => `${r.no}: ${HK[v].n.toLocaleLowerCase('tr')} · ${UI.user}`); },
+  // minibar
+  mbOpen: t => { UI.mb = {}; mbSheet(+t.dataset.no); },
+  mbQ: t => { const i = +t.dataset.i; UI.mb[i] = Math.max(0, (UI.mb[i] || 0) + +t.dataset.d); if (!UI.mb[i]) delete UI.mb[i]; mbSheet(UI.open.no); },
+  mbPost: t => {
+    const no = +t.dataset.no, list = S.minibar && S.minibar.length ? S.minibar : MINIBAR;
+    const items = Object.entries(UI.mb).map(([i, q]) => ({ n: list[i].n, q, amt: q * list[i].price }));
+    const amt = items.reduce((a, x) => a + x.amt, 0); if (!amt) return;
+    const ok = mut(() => {
+      const r = stayOf(no); if (!r) return false;
+      const txt = items.map(x => x.n + (x.q > 1 ? ' ×' + x.q : '')).join(', ');
+      r.extra = Math.round(((r.extra || 0) + amt) * 100) / 100;
+      r.folio = r.folio || []; r.folio.push({ t: Date.now(), outlet: 'Minibar', check: txt, amt, by: UI.user });
+      log(`Minibar: Oda ${no} · ${money(amt)} (${txt}) · ${UI.user}`, 'money');
+      return true;
+    });
+    UI.mb = {}; closeSheet(); toast(ok ? `Oda ${no} hesabına ${money(amt)} yazıldı` : 'Odada konaklayan misafir yok');
+  },
+  // arıza
+  fNew: t => { UI.f = {}; faultNew(t.dataset.no ? +t.dataset.no : ''); },
+  fCat: t => { keepF(); UI.f.cat = t.dataset.v; faultNew(UI.open.no); },
+  fPrio: t => { keepF(); UI.f.prio = t.dataset.v; faultNew(UI.open.no); },
+  fSave: () => {
+    keepF(); const f = UI.f, no = +(UI.open.no || f.room);
+    if (!room(no)) { toast(no ? `${no} numaralı oda yok` : 'Oda numarasını yazın'); return; }
+    if (!(f.reason || '').trim()) { toast('Arızayı kısaca yazın'); $('#fReason').focus(); return; }
+    mut(() => {
+      const tech = S.staff.find(x => x.role === 'Teknik servis');
+      S.maint.push({ id: 'M' + (S.seq++), rooms: [no], from: TODAY, to: TODAY, cat: f.cat, prio: f.prio, reason: f.reason.trim(), status: 'active', who: tech ? tech.id : '', note: '', created: Date.now(), by: UI.user });
+      log(`${no} numaralı odada arıza: ${f.cat} · ${f.reason.trim()} · ${UI.user}`, 'alert');
+    });
+    UI.f = {}; closeSheet(); toast('Teknik servise iletildi');
+  },
+  fault: t => { UI.f = {}; faultSheet(t.dataset.id); },
+  fTake: t => { mut(() => { const m = S.maint.find(x => x.id === t.dataset.id); if (m) m.who = me().id; }); faultSheet(t.dataset.id); toast('Arıza sizde'); },
+  fDone: t => {
+    const note = ($('#fNote') || {}).value || '';
+    mut(() => { const m = S.maint.find(x => x.id === t.dataset.id); if (!m) return; m.status = 'done'; m.doneAt = Date.now(); m.doneBy = UI.user; if (m.to > TODAY) m.to = TODAY; if (note.trim()) m.note = (m.note ? m.note + ' · ' : '') + note.trim(); log(`${(m.rooms || []).join(', ')} numaralı odada arıza giderildi: ${m.cat} · ${UI.user}`, 'build'); });
+    closeSheet(); toast('Arıza kapatıldı');
+  },
+  // kayıp eşya
+  lNew: t => { UI.f = {}; lostNew(t.dataset.no ? +t.dataset.no : ''); },
+  lQuick: t => { keepL(); UI.f.item = UI.f.item ? UI.f.item : t.dataset.v; lostNew(UI.open.no); $('#lItem') && $('#lItem').focus(); },
+  lSave: () => {
+    keepL(); const f = UI.f, no = +(UI.open.no || f.room) || '';
+    if (no && !room(no)) { toast(`${no} numaralı oda yok`); return; }
+    if (!(f.item || '').trim()) { toast('Eşyayı yazın'); $('#lItem').focus(); return; }
+    mut(() => { S.lost = S.lost || []; S.lost.push({ id: 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: Date.now(), room: no, item: f.item.trim(), note: (f.note || '').trim(), by: UI.user, status: 'kept' }); log(`Kayıp eşya: ${f.item.trim()}${no ? ' (Oda ' + no + ')' : ''} · ${UI.user}`, 'hist'); });
+    UI.f = {}; closeSheet(); toast('Kayıp eşya kaydedildi');
+  },
+  lost: t => lostSheet(t.dataset.id),
+  lDone: t => { mut(() => { const x = (S.lost || []).find(z => z.id === t.dataset.id); if (!x) return; x.status = 'returned'; x.doneAt = Date.now(); x.doneBy = UI.user; log(`Kayıp eşya teslim edildi: ${x.item}${x.room ? ' (Oda ' + x.room + ')' : ''} · ${UI.user}`, 'check'); }); closeSheet(); toast('Teslim edildi olarak işaretlendi'); }
+};
+function keepF() { const r = $('#fReason'), n = $('#fRoom'); if (r) UI.f.reason = r.value; if (n) UI.f.room = n.value; }
+function keepL() { const i = $('#lItem'), n = $('#lNote'), r = $('#lRoom'); if (i) UI.f.item = i.value; if (n) UI.f.note = n.value; if (r) UI.f.room = r.value; }
+
+/* ---------- olaylar ---------- */
+document.addEventListener('click', e => {
+  if (e.target === $('#scrim')) { closeSheet(); return; }
+  const t = e.target.closest('[data-a]'); if (!t || t.disabled) return; const f = A[t.dataset.a]; if (f) f(t, e);
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset.in === 'hkFloor') { const f = e.target.dataset.f, v = e.target.value; mut(() => { S.hkFloor[f] = v; log(`${f}. kat sorumlusu: ${staffName(v) || '—'} · ${UI.user}`, 'clean'); }); toast(`${f}. kat: ${staffName(v) || 'atanmadı'}`); }
+});
+addEventListener('storage', e => {
+  if (e.key !== DATA && e.key !== SETUP_KEY) return;
+  S = load(); checkUser();
+  const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+  if (!typing) { render(); reopen(); }
+});
+// gün dönünce ve arada bir yenile (giriş/çıkış listesi değişir)
+setInterval(() => { const d = iso(new Date()); if (d !== TODAY) TODAY = d; if (UI.user && !sheetOpen()) { S = load(); render(); } }, 60000);
+
+/* ---------- demo oteli (PMS verisi yokken) ---------- */
+function seed() {
+  let x = 7; const R = () => { x = (x * 16807) % 2147483647; return (x - 1) / 2147483646; };
+  const types = { STD: { n: 'Standart', cap: 2, base: 2800 }, DLX: { n: 'Deluxe', cap: 3, base: 4200 }, FAM: { n: 'Aile odası', cap: 4, base: 4900 } };
+  const staff = [{ id: 'p1', name: 'Ayşe Kaya', role: 'Kat şefi' }, { id: 'p2', name: 'Fatma Demir', role: 'Oda görevlisi' }, { id: 'p3', name: 'Hülya Çelik', role: 'Oda görevlisi' },
+    { id: 'p4', name: 'Merve Aksoy', role: 'Oda görevlisi' }, { id: 'p6', name: 'Kemal Arslan', role: 'Teknik servis' }, { id: 'p8', name: 'Deniz Er', role: 'Resepsiyon' }];
+  const rooms = [], res = []; let seq = 1;
+  for (let f = 1; f <= 4; f++) for (let i = 1; i <= 10; i++) rooms.push({ no: f * 100 + i, floor: f, row: 0, idx: i - 1, type: i <= 4 ? 'DLX' : i === 10 ? 'FAM' : 'STD', feats: [], hk: 'clean', note: '' });
+  rooms.forEach(r => {
+    const k = R(), ad = 1 + Math.floor(R() * 2), ch = R() < .2 ? 1 : 0;
+    if (k < .22) { res.push({ id: 'R' + seq++, room: r.no, in: addDays(TODAY, -3), out: TODAY, guest: 'Misafir', ad, ch, board: 'BB', status: R() < .5 ? 'out' : 'inhouse', total: 9000, paid: 9000 }); r.hk = 'dirty'; }
+    else if (k < .62) { res.push({ id: 'R' + seq++, room: r.no, in: addDays(TODAY, -2), out: addDays(TODAY, 2), guest: 'Misafir', ad, ch, board: 'HB', status: 'inhouse', total: 14000, paid: 4000 }); r.hk = R() < .12 ? 'dnd' : R() < .55 ? 'dirty' : 'clean'; }
+    else { r.hk = R() < .15 ? 'inspect' : R() < .2 ? 'dirty' : 'clean'; }
+    if (k >= .1 && k < .32 && R() < .7) res.push({ id: 'R' + seq++, room: r.no, in: TODAY, out: addDays(TODAY, 3), guest: 'Misafir', ad: 2, ch: 0, board: 'BB', status: 'confirmed', total: 10000, paid: 3000 });
+  });
+  const now = Date.now();
+  rooms.find(r => r.no === 203).hk = 'dirty'; Object.assign(rooms.find(r => r.no === 203), { hkStart: now - 14 * 6e4, hkStartBy: 'Hülya Çelik' });
+  Object.assign(rooms.find(r => r.no === 108), { hk: 'inspect', hkBy: 'Fatma Demir', hkAt: now - 25 * 6e4 });
+  const maint = [
+    { id: 'M' + seq++, rooms: [305], from: addDays(TODAY, -1), to: addDays(TODAY, 1), cat: 'Klima', prio: 'high', reason: 'Klima gaz kaçağı, kompresör değişimi', status: 'active', who: 'p6', note: '', created: now - 26 * 36e5, by: 'Deniz Er' },
+    { id: 'M' + seq++, rooms: [214], from: TODAY, to: TODAY, cat: 'Tesisat', prio: 'mid', reason: 'Banyo gideri yavaş akıyor', status: 'active', who: 'p6', note: '', created: now - 95 * 6e4, by: 'Merve Aksoy' },
+    { id: 'M' + seq++, rooms: [402, 403], from: addDays(TODAY, 6), to: addDays(TODAY, 9), cat: 'Boya / Tadilat', prio: 'low', reason: 'Planlı boya ve halı yenileme', status: 'planned', who: 'p6', note: '', created: now - 9 * 864e5 }
+  ];
+  const lost = [{ id: 'L1', t: now - 30 * 36e5, room: 107, item: 'Siyah şarj aleti', note: 'Komodin çekmecesinde', by: 'Fatma Demir', status: 'kept' },
+    { id: 'L2', t: now - 3 * 864e5, room: 312, item: 'Güneş gözlüğü', note: '', by: 'Merve Aksoy', status: 'returned', doneAt: now - 2 * 864e5, doneBy: 'Deniz Er' }];
+  return { demo: 'pmsm', seq, hotel: { name: 'Renstek Demo Otel', cin: '14:00', cout: '12:00' }, types, rooms, staff, hkFloor: { 1: 'p2', 2: 'p3', 3: 'p4', 4: 'p2' }, res, maint, lost, log: [] };
+}
+
+checkUser(); applyTheme(); render();
+}); // RenstekSync.ready
+</script>
+</body>
+</html>
