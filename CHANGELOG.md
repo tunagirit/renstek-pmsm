@@ -5,13 +5,13 @@
 ### Değişenler
 - **Yeni sürüm numaralarına hazırlık:** sürümler bundan sonra 0.1.0'dan başlayan sırayla numaralanacak. Uygulama bu sürümle yeni numaraları da güncelleme olarak tanır; bu yüzden bu sürümü atlamadan kurun
 
-## [1.0.3] – 2026-12-15
+## [0.3.1] – 2026-12-15
 
 ### Değişenler
 - Android uygulaması artık kalıcı imza anahtarıyla imzalanır: bundan sonraki her sürüm, telefondaki uygulamanın üzerine güncelleme olarak kurulur. Daha önce kurulmuş PMSM'u bir kereliğine silip bu sürümü kurun
 - Canlı demo: https://tunagirit.github.io/renstek-pmsm/
 
-## [1.0.2] – 2026-12-15
+## [0.3.0] – 2026-12-15
 
 ### Eklenenler
 - **Demo sürüm:** Renstek Server'da lisans yoksa uygulama demo olarak çalışır. Ekranın sol kenarında **DEMO** etiketi görünür; dokununca kalan gün ve sınırlar açılır
@@ -22,12 +22,12 @@
   - Sınıra gelince "Tam sürüm için Renstek ile iletişime geçin" uyarısı çıkar
 - Sunucuya lisans kodu girilince demo kısıtları kendiliğinden kalkar
 
-## [1.0.1] – 2026-12-15
+## [0.2.0] – 2026-12-15
 
 ### Eklenenler
 - **Yeni sürüm bildirimi her cihazda:** Renstek Server güncellenince açık ekranlarda (tarayıcı, ana ekran uygulaması, iPhone/iPad dahil) "Yeni sürüm yüklendi · **Yenile**" bildirimi çıkar; uzun süre açık kalan kasa ve telefonlar da yeni sürüme geçer
 - Android uygulamasında sunucuda yeni kurulum dosyası varsa "**Güncelle**" bildirimi; uygulama kendini günceller
-## [1.0.0] – 2026-12-15
+## [0.1.0] – 2026-12-15
 
 ### Eklenenler
 - **İlk sürüm:** otel personeli için mobil uygulama; Renstek PMS ile aynı veriyi kullanır, değişiklikler resepsiyonda anında görünür
