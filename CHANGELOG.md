@@ -1,5 +1,10 @@
 # Değişiklik Günlüğü
 
+## [0.3.4] – 2026-12-26
+
+### Değişenler
+- **Yeni uygulama simgesi biçimi:** bütün Renstek uygulamalarının simgesi aynı yuvarlak köşeli biçimde
+
 ## [0.3.3] – 2026-12-26
 
 ### Değişenler
